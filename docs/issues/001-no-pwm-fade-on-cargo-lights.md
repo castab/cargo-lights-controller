@@ -1,6 +1,6 @@
 # Issue 001: Cargo lights don't fade — only the status LED does
 
-**Status:** Open (confirmed on hardware)
+**Status:** Resolved — Option A applied (status LED and MOSFET gate pins swapped)
 **Affects:** `main.ino` — `fadeOn()` / `fadeOff()`
 **Symptom:** The small status LED fades in and out smoothly, but the actual cargo bed lights snap on/off abruptly partway through the fade.
 

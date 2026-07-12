@@ -8,7 +8,7 @@ This project adds intelligent control to cargo bed lights using an ATtiny85 micr
 
 ## Features
 
-- **Smooth Fade Effects**: Fade-in and fade-out transitions (see [Known Limitations](#known-limitations) regarding the MOSFET output)
+- **Smooth Fade Effects**: Fade-in and fade-out transitions on the cargo lights (hardware PWM on the MOSFET gate pin)
 - **Button Toggle Control**: Simple on/off control via a single button
 - **Auto-Timeout**: Automatically turns off lights after 10 minutes to preserve battery life
 - **Status LED**: Visual indicator mirroring the cargo light state
@@ -27,24 +27,24 @@ This project adds intelligent control to cargo bed lights using an ATtiny85 micr
 
 | Arduino Pin | ATtiny85 Pin | Function | Description |
 |-------------|--------------|----------|-------------|
-| 0 | PB0 (leg 5) | Status LED | Small indicator LED showing system state (hardware PWM) |
+| 0 | PB0 (leg 5) | MOSFET Gate | Output controlling cargo lights via MOSFET (hardware PWM) |
 | 1 | PB1 (leg 6) | Button Input | Push button for on/off control (active low, internal pull-up) |
-| 2 | PB2 (leg 7) | MOSFET Gate | Output controlling cargo lights via MOSFET |
+| 2 | PB2 (leg 7) | Status LED | Small indicator LED showing system state (no PWM — snaps on/off) |
 
 ## Wiring Diagram
 
 ```
 ATtiny85
    |
-   ├─ Pin 0 ──[Resistor]── Status LED ── GND
+   ├─ Pin 0 ── MOSFET Gate
+   |              |
+   |          MOSFET Drain ── LED Strip ── 12V+
+   |              |
+   |          MOSFET Source ── GND
    |
    ├─ Pin 1 ── Button ── GND
    |
-   └─ Pin 2 ── MOSFET Gate
-                  |
-              MOSFET Drain ── LED Strip ── 12V+
-                  |
-              MOSFET Source ── GND
+   └─ Pin 2 ──[Resistor]── Status LED ── GND
 ```
 
 ## Operation
@@ -85,7 +85,7 @@ unsigned long debounceDelay = 50;     // Button debounce time in milliseconds
 
 ## Known Limitations
 
-- **No hardware PWM on pin 2**: On common ATtiny85 Arduino cores, hardware PWM via `analogWrite()` is only available on pins 0 and 1 (and pin 4 with ATTinyCore). Calling `analogWrite()` on pin 2 falls back to digital on/off, so in practice the status LED (pin 0) fades smoothly while the main lights switch abruptly partway through the fade. To get a true fade on the cargo lights, move the MOSFET gate to a PWM-capable pin (e.g. pin 4 on ATTinyCore) or swap the status LED and gate assignments.
+- **No hardware PWM on pin 2**: On common ATtiny85 Arduino cores, hardware PWM via `analogWrite()` is only available on pins 0 and 1 (and pin 4 with ATTinyCore). Calling `analogWrite()` on pin 2 falls back to digital on/off. The MOSFET gate is wired to pin 0 (true PWM) so the cargo lights fade smoothly; the status LED is wired to pin 2, so it snaps on/off instead of fading — an acceptable trade-off for an indicator.
 - **Blocking fades**: `fadeOn()`/`fadeOff()` use `delay()`, so button presses during a fade (~250 ms) are ignored.
 - **No sleep mode**: The ATtiny85 idles awake, drawing a small standby current (<1 mA).
 
@@ -97,7 +97,6 @@ unsigned long debounceDelay = 50;     // Button debounce time in milliseconds
 ## Future Enhancements
 
 Potential improvements for future versions:
-- Move the MOSFET gate to a hardware PWM pin for a true fade on the main lights
 - Sleep mode for even lower standby power consumption
 - Integration with door switches for automatic activation
 - Adjustable brightness levels

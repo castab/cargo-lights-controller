@@ -25,8 +25,8 @@ Firmware for a Ford truck cargo bed light controller built on an ATtiny85. A pus
 ## Hardware Constraints to Keep in Mind
 
 - **Target is an ATtiny85**: 8 KB flash, 512 B RAM, 5 usable I/O pins. Avoid heavy libraries, `String`, floating point, and anything that bloats flash.
-- **Pin assignments are physical wiring**: pin 0 = status LED, pin 1 = button (active low, `INPUT_PULLUP`), pin 2 = MOSFET gate. Do not reassign pins casually — it requires the maintainer to rewire hardware. If a change requires new pin assignments, call it out explicitly.
-- **PWM availability**: hardware `analogWrite()` PWM exists only on pins 0 and 1 (plus 4 on ATTinyCore). Pin 2 is not PWM-capable; `analogWrite()` there degrades to digital on/off. This is a known, documented limitation.
+- **Pin assignments are physical wiring**: pin 0 = MOSFET gate (hardware PWM), pin 1 = button (active low, `INPUT_PULLUP`), pin 2 = status LED (no PWM, snaps on/off). Do not reassign pins casually — it requires the maintainer to rewire hardware. If a change requires new pin assignments, call it out explicitly.
+- **PWM availability**: hardware `analogWrite()` PWM exists only on pins 0 and 1 (plus 4 on ATTinyCore). Pin 2 is not PWM-capable; `analogWrite()` there degrades to digital on/off. The MOSFET gate is intentionally on pin 0 so the cargo lights get a true fade; the status LED is on pin 2 and snaps instead of fading, which is an accepted trade-off for an indicator.
 - **Timing**: `millis()` rollover (~49 days) is already handled correctly via subtraction (`millis() - last >= interval`); preserve that pattern in any timing code.
 
 ## Code Conventions
