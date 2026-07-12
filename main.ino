@@ -1,7 +1,7 @@
 // ATtiny85 LED Fade with Button Control and Auto-Timeout
 // Pin definitions
-const int statusLedPin = 0;   // Status LED pin
-const int mosfetGatePin = 2;  // MOSFET gate control pin
+const int statusLedPin = 2;   // Status LED pin (no PWM — snaps on/off, acceptable for an indicator)
+const int mosfetGatePin = 0;  // MOSFET gate control pin (hardware PWM)
 const int buttonPin = 1;      // Button input pin
 
 // Variables for the fade functions
